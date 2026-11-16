@@ -1,25 +1,43 @@
 #include <Arduino.h>
 
+const int BUTTON_PIN = 7;
+const int LED_PIN = 11;
+const unsigned long DEBOUNCE_MS = 30;
+
+// int button_signal;
+
+bool is_active = false;
+bool stable_state = HIGH, last_reading = HIGH;
+unsigned long last_change = 0;
+
 void setup() {
-  Serial.begin(9600);          // швидкість має збігатися з Serial Monitor
-  pinMode(LED_BUILTIN, OUTPUT);
-  Serial.println("Готово. Надішли R");
+  pinMode(BUTTON_PIN, INPUT_PULLUP);   // для варіанта А: INPUT
+  pinMode(LED_PIN, OUTPUT);
 }
 
 void loop() {
-  if (Serial.available() > 0) {     // чи прийшов байт
-    
-    char c = Serial.read();
+  // button_signal = digitalRead(BUTTON_PIN);
 
-    if (c == 'R' || c == 'r') {
-      digitalWrite(LED_BUILTIN, HIGH);
-      delay(200);
-      digitalWrite(LED_BUILTIN, LOW);
-      Serial.println("Hello World!");
-    } else if (c == '1') {
-      digitalWrite(LED_BUILTIN, HIGH);
-    } else if (c == '0') {
-      digitalWrite(LED_BUILTIN, LOW);
+  // if (button_signal == LOW) {
+  //   digitalWrite(LED_PIN, LOW);
+  // } else {
+  //   digitalWrite(LED_PIN, HIGH);
+  // }
+
+  bool pressed = digitalRead(BUTTON_PIN) == HIGH;  // для А: == HIGH
+  // digitalWrite(LED_PIN, pressed);
+
+  if (pressed != last_reading) last_change = millis();
+
+  if ((millis() - last_change) > DEBOUNCE_MS && pressed != stable_state) {
+    stable_state = pressed;
+
+    if (stable_state == LOW) {
+      is_active = !is_active;
+
+      digitalWrite(LED_PIN, is_active);
     }
   }
+
+  last_reading = pressed;
 }
