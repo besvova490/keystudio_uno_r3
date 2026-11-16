@@ -4,7 +4,7 @@ const int BUZZER_PIN = 8;
 const int BUTTON_PIN = 7;
 const unsigned long DEBOUNCE_MS = 30;
 
-bool stableState = HIGH, lastReading = HIGH;
+bool stableState = LOW, lastReading = LOW;
 unsigned long lastChange = 0;
 
 void setup() {
@@ -13,8 +13,10 @@ void setup() {
 }
 
 void buzzer_bip () {
-  digitalWrite(BUZZER_PIN, HIGH); delay(200);
-  digitalWrite(BUZZER_PIN, LOW);  delay(800);
+  digitalWrite(BUZZER_PIN, HIGH); delay(400);
+  digitalWrite(BUZZER_PIN, LOW);  delay(400);
+  digitalWrite(BUZZER_PIN, HIGH);  delay(200);
+  digitalWrite(BUZZER_PIN, LOW);
 }
 
 void loop() {
@@ -26,9 +28,7 @@ void loop() {
 
 
     if (stableState == LOW) {          // фронт натискання
-      for (int index = 0; index < 3; index++) {
-        buzzer_bip();
-      }
+      buzzer_bip();
     }
   }
   lastReading = reading;
