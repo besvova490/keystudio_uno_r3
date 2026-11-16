@@ -1,43 +1,35 @@
 #include <Arduino.h>
 
+const int BUZZER_PIN = 8;
 const int BUTTON_PIN = 7;
-const int LED_PIN = 11;
 const unsigned long DEBOUNCE_MS = 30;
 
-// int button_signal;
-
-bool is_active = false;
-bool stable_state = HIGH, last_reading = HIGH;
-unsigned long last_change = 0;
+bool stableState = HIGH, lastReading = HIGH;
+unsigned long lastChange = 0;
 
 void setup() {
-  pinMode(BUTTON_PIN, INPUT_PULLUP);   // для варіанта А: INPUT
-  pinMode(LED_PIN, OUTPUT);
+  pinMode(BUZZER_PIN, OUTPUT);
+  pinMode(BUTTON_PIN, INPUT_PULLUP);
+}
+
+void buzzer_bip () {
+  digitalWrite(BUZZER_PIN, HIGH); delay(200);
+  digitalWrite(BUZZER_PIN, LOW);  delay(800);
 }
 
 void loop() {
-  // button_signal = digitalRead(BUTTON_PIN);
+  bool reading = digitalRead(BUTTON_PIN);
 
-  // if (button_signal == LOW) {
-  //   digitalWrite(LED_PIN, LOW);
-  // } else {
-  //   digitalWrite(LED_PIN, HIGH);
-  // }
+  if (reading != lastReading) lastChange = millis();
+  if (millis() - lastChange > DEBOUNCE_MS && reading != stableState) {
+    stableState = reading;
 
-  bool pressed = digitalRead(BUTTON_PIN) == HIGH;  // для А: == HIGH
-  // digitalWrite(LED_PIN, pressed);
 
-  if (pressed != last_reading) last_change = millis();
-
-  if ((millis() - last_change) > DEBOUNCE_MS && pressed != stable_state) {
-    stable_state = pressed;
-
-    if (stable_state == LOW) {
-      is_active = !is_active;
-
-      digitalWrite(LED_PIN, is_active);
+    if (stableState == LOW) {          // фронт натискання
+      for (int index = 0; index < 3; index++) {
+        buzzer_bip();
+      }
     }
   }
-
-  last_reading = pressed;
+  lastReading = reading;
 }
