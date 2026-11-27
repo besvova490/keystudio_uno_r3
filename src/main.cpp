@@ -1,32 +1,60 @@
 #include <Arduino.h>
 
-const int BUZZER_PIN = 8;
+int R_PIN = 11, G_PIN = 9, B_PIN = 10;
+const bool COMMON_ANODE = true;
 
-// // частоти нот в Гц
-// const int C4 = 262, D4 = 294, E4 = 330, F4 = 349, G4 = 392, a4 = 440;
+void setColour(int read, int green, int blue) {
+  if (COMMON_ANODE) {
+    read = 255 - read;
+    green = 255 - green;
+    blue = 255 - blue;
+  }
 
-// const int melody[]    = {C4, C4, G4, G4, a4, a4, G4, F4, F4, E4, E4, D4, D4, C4};
-// const int durations[] = { 4,  4,  4,  4,  4,  4,  2,  4,  4,  4,  4,  4,  4,  2};
+  analogWrite(R_PIN, read);
+  analogWrite(G_PIN, green);
+  analogWrite(B_PIN, blue);
+}
 
-
-const int start_tone = 500, end_tone = 1500;
 
 void setup() {
-  // for (int i = 0; i < 14; i++) {
-  //   int ms = 1000 / durations[i];      // 4 = чверть, 2 = половина
-  //   tone(BUZZER_PIN, melody[i], ms);
-  //   delay(ms * 1.3);                   // пауза між нотами
-  // }
-
-  for (int i = start_tone; i < end_tone; i+= 5) {
-    int ms = 5;
-
-    tone(BUZZER_PIN, i);
-    delay(ms);
-  }
-  
-  noTone(BUZZER_PIN);
+  Serial.begin(9600);
+  Serial.println("Enter color in format 255,255,255:");
 }
 
 void loop() {
+  if (Serial.available() > 0) {
+    int read = Serial.parseInt();
+    int green = Serial.parseInt();
+    int blue = Serial.parseInt();
+
+    int read_code = constrain(read, 0, 255);
+    int green_code = constrain(green, 0, 255);
+    int blue_code = constrain(blue, 0, 255);
+
+    setColour(read_code, green_code, blue_code);
+
+    Serial.print("Колір: ");
+    Serial.print(read_code); Serial.print(", ");
+    Serial.print(green_code); Serial.print(", ");
+    Serial.println(blue_code);
+  }
+  // for(int i = 0; i < 255; i++) {
+  //   setColour(255 - i, i, 0);
+  //   delay(8);
+  // }
+
+  // for(int i = 0; i < 255; i++) {
+  //   setColour(255 - i, i, 0);
+  //   delay(8);
+  // }
+
+  // for(int i = 0; i < 255; i++) {
+  //   setColour(0, 255 - i, i);
+  //   delay(8);
+  // }
+
+  // for(int i = 0; i < 255; i++) {
+  //   setColour(i, 0, 255 - i);
+  //   delay(8);
+  // }
 }
