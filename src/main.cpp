@@ -1,18 +1,18 @@
 #include <Arduino.h>
 
-int LED_PIN = 8, TILT_PIN = 5;
-
 void setup() {
-  // pinMode(TILT_PIN, INPUT);
-  pinMode(LED_PIN, OUTPUT);
-
   Serial.begin(9600);
 }
 
 void loop() {
-  int sensor_voltage = analogRead(TILT_PIN);
+  int raw = analogRead(A0);
 
-  Serial.println(sensor_voltage);
+  float vols_value = raw * 5.0 / 1023.0;
 
-  digitalWrite(LED_PIN, sensor_voltage > 512);
+  Serial.print("raw=");
+  Serial.print(raw);
+  Serial.print("\tV=");
+  Serial.println(vols_value);
+
+  delay(100);
 }
