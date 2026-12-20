@@ -1,52 +1,78 @@
 #include <Arduino.h>
-#include <SPI.h>
 
-const int DATA_PIN = 2; // передаємо дані
-const int LATCH_PIN = 4; // засув (коміт)
-const int CLOCK_PIN = 5; // синхронізація
+//                     a  b  c  d   e   f  g  dp
+const int SEG_PINS[] = {7, 6, 5, 10, 11, 8, 9, 4};
 
-void writeByte(byte value) {
-  digitalWrite(LATCH_PIN, LOW);
-  // shiftOut(DATA_PIN, CLOCK_PIN, MSBFIRST, value);
-  SPI.transfer(value);
-  digitalWrite(LATCH_PIN, HIGH);
+const byte DIGITS[16] = {
+  0b0111111,
+  0b0000110,
+  0b1011011,
+  0b1001111,
+  0b1100110,
+  0b1101101,
+  0b1111101,
+  0b0000111,
+  0b1111111,
+  0b1101111,
+  0b1110111,
+  0b1111100,
+  0b0111001,
+  0b1011110,
+  0b1111001,
+  0b1110001
+};
+
+
+void showDigit(int n, bool dot = false) {
+  for (int segment = 0; segment < 7; segment++) {
+    digitalWrite(SEG_PINS[segment], bitRead(DIGITS[n], segment));
+  }
+
+  digitalWrite(SEG_PINS[7], dot);
 }
 
+
 void setup() {
-  // pinMode(DATA_PIN, OUTPUT);
-  pinMode(LATCH_PIN, OUTPUT);
-  pinMode(10, OUTPUT);
-  // pinMode(CLOCK_PIN, OUTPUT);
-  pinMode(13, OUTPUT);
-  pinMode(11, OUTPUT);
+  Serial.begin(9600);
 
-  SPI.begin();          // вмикає SPI, налаштовує D11 і D13
+  for (int i = 0; i < 8; i++) {
+    pinMode(SEG_PINS[i], OUTPUT);
+  }
 
-  writeByte(0);         // гасимо все на старті
+  Serial.print("Введіть число (0-15): ");
 }
 
 void loop() {
-  byte stacked = 0;                          // уже складені діоди
+  // for (int index = 0; index < 16; index++) {
+  //   showDigit(index);
+  //   delay(1000);
+  // }
 
-  for (int index = 7; index >= 0; index--) {
-    for (int pos = 0; pos <= index; pos++) {
-      writeByte(stacked | 1 << pos);
-      delay(100);
+  if (Serial.available() > 0) {
+    int number = Serial.parseInt();
+
+    while (Serial.available()) {
+      Serial.read();
     }
-    stacked |= (1 << index);
+
+    if (number >= 0 && number <= 15) {
+      showDigit(number);
+      Serial.print("Показую: ");
+      Serial.println(number, HEX);
+    }
   }
 
-  // for (int i = 0; i < 10; i++) {
-  //   writeByte((byte)(0b00000111 << i) >> 2);
-  //   delay(100);
-  // }
-  
-  // for (int pos = 0; pos < 8; pos++) {
-  //   writeByte(11 | 1 << pos);
-  //   delay(200);
-  // }
+  // if (Serial.available() > 0) {
+  //   char value = Serial.read();
 
-  delay(500);                                // усі горять
-  writeByte(0);                              // гасимо і починаємо знову
-  delay(300);
+  //   if (isDigit(value)) {
+  //     Serial.println("число принято");
+
+  //     int number = value - '0';
+  //     showDigit(number);
+  //   } else {
+  //     Serial.print(value);
+  //     Serial.println(" це не число!");
+  //   }
+  // }
 }
