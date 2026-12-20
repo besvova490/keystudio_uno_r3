@@ -1,23 +1,24 @@
 #include <Arduino.h>
 
-const int FLAME_PIN = A0, BUZZER_PIN = 9;
-
-int baseline = 0;
-const int THRESHOLD = 120;
-
 
 void setup() {
   Serial.begin(9600);
-
-  pinMode(BUZZER_PIN, OUTPUT);
+  analogReference(INTERNAL);
 }
 
 void loop() {
-  int flame_value = analogRead(FLAME_PIN);
-  
-  digitalWrite(BUZZER_PIN, flame_value > 10);
-  Serial.print("Flame value: ");
-  Serial.println(flame_value);
+  long sum  = 0;
 
-  delay(100);
+  for (int i = 0; i < 16; i++) {
+    sum += analogRead(A0);
+  }
+
+  float raw = sum / 16.0; // average for 16 measures
+  // float tempC = raw * 500.0 / 1024.0; // to vols and temp (500 = 5v опорна напруга)
+  float tempC = raw * 110.0 / 1024.0; // to vols and temp (110 = 1.1v опорна напруга внутрішня analogReference(INTERNAL))
+
+  Serial.print("Температура: ");
+  Serial.print(tempC, 1);  
+  Serial.println(" C");  
+  delay(1000);
 }
